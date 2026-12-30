@@ -1,4 +1,4 @@
-name: 
+name: CI  
 
 on:
     push:
@@ -274,6 +274,7 @@ jobs:
                   severity: high,critical          
     shoppingassistantservice:                                     
         runs-on: ubuntu-latest
+        needs: code-tests
         steps:
             
             - name: checkout source code
