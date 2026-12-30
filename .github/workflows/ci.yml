@@ -17,7 +17,7 @@ jobs:
                   docker build -t frontend:ci \
                       -f src/frontend/Dockerfile \
                       src/frontend
-cartservice:
+    cartservice:
         runs-on: ubuntu-latest
         steps:
             
@@ -29,4 +29,3 @@ cartservice:
                   docker build -t cartservice:ci \
                       -f src/cartservice/src/Dockerfile \
                       src/cartservice/src
-                      
