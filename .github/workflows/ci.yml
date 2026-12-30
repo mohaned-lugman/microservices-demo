@@ -21,7 +21,7 @@ jobs:
                   dotnet-version: 10.0
             - name: go unit tests
               run: | 
-                  for SERVICE in "shippingservice" "prouductcatalogservice"; do 
+                  for SERVICE in "shippingservice" "productcatalogservice"; do 
                       echo "testing $SERVICE..."
                     cd src/$SERVICE
                     go test
