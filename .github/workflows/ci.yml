@@ -1,0 +1,20 @@
+name: 
+
+on:
+    push:
+    pull_request:
+    workflow_dispatch:
+jobs:
+    frontend:
+        runs-on: ubuntu-latest
+        steps:
+            
+            - name: checkout frontend
+              uses: actions/checkout@v4
+            
+            - name: build frontend
+              run: |
+                  docker build -t frontend:ci \
+                      -f src/frontend/Dockerfile \
+                      src/frontend
+                      
