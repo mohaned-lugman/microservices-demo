@@ -5,8 +5,33 @@ on:
     pull_request:
     workflow_dispatch:
 jobs:
+    
+    code-tests:
+       runs-on: ubuntu-latest
+       steps:
+            - name: checkout source code
+              uses: actions/checkout@v4
+            - name: setup Go
+              uses: actions/setup-go@v4
+              with:
+                  go-version: 1.21
+            - name: setup .NET
+              uses: actions/setup-dotnet@v6
+              with:
+                  dotnet-version: 10.0
+            - name: go unit tests
+              run: | 
+                  for SERVICE in "shippingservice" "prouductcatalogservice"; do 
+                      echo "testing $SERVICE..."
+                    cd src/$SERVICE
+                    go test
+                    cd ../..
+                    done
+            - name: C# unit tests
+              run: dotnet test src/cartservice/
     frontend:
         runs-on: ubuntu-latest
+        needs: code-tests
         steps:
             
             - name: checkout source code
@@ -17,8 +42,18 @@ jobs:
                   docker build -t frontend:ci \
                       -f src/frontend/Dockerfile \
                       src/frontend
+            - name: scan frontend image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: frontend:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical         
     cartservice:
         runs-on: ubuntu-latest
+        needs: code-tests
         steps:
             
             - name: checkout source code
@@ -29,3 +64,232 @@ jobs:
                   docker build -t cartservice:ci \
                       -f src/cartservice/src/Dockerfile \
                       src/cartservice/src
+            - name: scan cartservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: cartservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical
+    adservice:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build adservice
+              run: |
+                  docker build -t adservice:ci \
+                      -f src/adservice/Dockerfile \
+                      src/adservice
+            - name: scan adservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: adservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical          
+             
+    checkoutservice:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps:      
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build checkoutservice
+              run: |
+                  docker build -t checkoutservice:ci \
+                      -f src/checkoutservice/Dockerfile \
+                      src/checkoutservice
+            - name: scan checkoutservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: checkoutservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical
+    currencyservice:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build currencyservice
+              run: |
+                  docker build -t currencyservice:ci \
+                      -f src/currencyservice/Dockerfile \
+                      src/currencyservice
+            - name: scan currencyservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: currencyservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical
+    emailservice:                                     
+        runs-on: ubuntu-latest 
+        needs: code-tests
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build emailservice
+              run: |
+                  docker build -t emailservice:ci \
+                      -f src/emailservice/Dockerfile \
+                      src/emailservice   
+            - name: scan emailservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: emailservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical                         
+    loadgenerator:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build loadgenerator
+              run: |
+                  docker build -t loadgenerator:ci \
+                      -f src/loadgenerator/Dockerfile \
+                      src/loadgenerator
+            - name: scan loadgenerator image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: loadgenerator:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical          
+    paymentservice:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build paymentservice
+              run: |
+                  docker build -t paymentservice:ci \
+                      -f src/paymentservice/Dockerfile \
+                      src/paymentservice
+            - name: scan paymentservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: paymentservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical
+    productcatalogservice:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build productcatalogservice
+              run: |
+                  docker build -t productcatalogservice:ci \
+                      -f src/productcatalogservice/Dockerfile \
+                      src/productcatalogservice
+            - name: scan productcatalogservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: productcatalogservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical          
+    recommendationservice:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps: 
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build recommendationservice
+              run: |
+                  docker build -t recommendationservice:ci \
+                      -f src/recommendationservice/Dockerfile \
+                      src/recommendationservice
+            - name: scan recommendationservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: recommendationservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical          
+    Shippingservice:                                     
+        runs-on: ubuntu-latest
+        needs: code-tests
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build shippingservice
+              run: |
+                  docker build -t shippingservice:ci \
+                      -f src/shippingservice/Dockerfile \
+                      src/shippingservice
+            - name: scan shippingservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: shippingservice:ci
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vulns-type: 'os,library'
+                  severity: high,critical          
+    shoppingassistantservice:                                     
+        runs-on: ubuntu-latest
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build shoppingassistantservice
+              run: |
+                  docker build -t shoppingassistantservice:ci \
+                      -f src/shoppingassistantservice/Dockerfile \
+                      src/shoppingassistantservice
+            - name: scan shoppingassistantservice image
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: shoppingassistantservice:ci   
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true 
+                  vulns-type: 'os,library'
+                  severity: high,critical   
