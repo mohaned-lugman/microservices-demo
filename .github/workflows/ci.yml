@@ -9,7 +9,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             
-            - name: checkout frontend
+            - name: checkout source code
               uses: actions/checkout@v4
             
             - name: build frontend
@@ -17,4 +17,16 @@ jobs:
                   docker build -t frontend:ci \
                       -f src/frontend/Dockerfile \
                       src/frontend
+cartservice:
+        runs-on: ubuntu-latest
+        steps:
+            
+            - name: checkout source code
+              uses: actions/checkout@v4
+            
+            - name: build cartservice
+              run: |
+                  docker build -t cartservice:ci \
+                      -f src/cartservice/src/Dockerfile \
+                      src/cartservice/src
                       
